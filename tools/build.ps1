@@ -46,7 +46,7 @@ if ($Preview) {
 cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 Assert-BuildStep
 $bin = "$PWD\src-tauri\target\release"
-$out = "$PWD\release\Wittera-0.4.0\Wittera"
+$out = "$PWD\release\Wittera-0.4.1\Wittera"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Copy-Item -LiteralPath "$bin\wittera.exe" -Destination "$out\Wittera.exe" -Force
 if (Test-Path -LiteralPath "$bin\WebView2Loader.dll") {
@@ -56,5 +56,5 @@ Copy-Item -LiteralPath "$gh\bin\gh.exe" -Destination "$out\gh.exe" -Force
 Copy-Item -LiteralPath "$gh\LICENSE" -Destination "$out\GitHub-CLI-LICENSE.txt" -Force
 Copy-Item -LiteralPath "$PWD\example\mcp.mjs" -Destination "$out\mcp-example.mjs" -Force
 Copy-Item -LiteralPath "$PWD\README.md" -Destination $out -Force
-Compress-Archive -LiteralPath $out -DestinationPath "$PWD\release\Wittera-0.4.0-Windows-x64.zip" -Force
+Compress-Archive -LiteralPath $out -DestinationPath "$PWD\release\Wittera-0.4.1-Windows-x64.zip" -Force
 Write-Output "$out\Wittera.exe"

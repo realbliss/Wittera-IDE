@@ -1,24 +1,48 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod api;
 mod computer;
 mod github;
+#[cfg(target_os = "macos")]
+mod keychain;
 mod mcp;
 mod shell;
 mod workspace;
 use tauri::Manager;
-#[cfg(feature = "preview")]
+#[cfg(all(windows, feature = "preview"))]
 mod preview;
 fn main() {
-    #[cfg(feature = "preview")]
+    #[cfg(target_os = "macos")]
+    {
+        // Finder starts GUI apps without the Homebrew search path.
+        let mut paths = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+            .filter(|p| p.is_absolute())
+            .collect::<Vec<_>>();
+        for dir in [
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            "/usr/bin",
+            "/bin",
+            "/usr/sbin",
+            "/sbin",
+        ] {
+            if !paths.iter().any(|p| p == std::path::Path::new(dir)) {
+                paths.push(dir.into());
+            }
+        }
+        if let Ok(path) = std::env::join_paths(paths) {
+            std::env::set_var("PATH", path);
+        }
+    }
+    #[cfg(all(windows, feature = "preview"))]
     if std::env::args().any(|a| a == "--fixture-window") {
         preview::test_window();
         return;
     }
     tauri::Builder::default()
         .setup(|app| {
-            #[cfg(not(feature = "preview"))]
+            #[cfg(not(all(windows, feature = "preview")))]
             let data = app.path().app_local_data_dir()?;
-            #[cfg(not(feature = "preview"))]
+            #[cfg(all(windows, not(feature = "preview")))]
             if !data.exists() {
                 let previous = app.path().local_data_dir()?.join("dev.orbit.ide");
                 std::fs::create_dir_all(&data)?;
@@ -28,7 +52,7 @@ fn main() {
                     }
                 }
             }
-            #[cfg(feature = "preview")]
+            #[cfg(all(windows, feature = "preview"))]
             let data = std::env::current_dir()?
                 .join(".tools")
                 .join(if preview::chat_test() {
@@ -36,7 +60,7 @@ fn main() {
                 } else {
                     "test-workspace"
                 });
-            #[cfg(feature = "preview")]
+            #[cfg(all(windows, feature = "preview"))]
             if preview::chat_test() {
                 preview::fixture(&data)?;
             }
@@ -51,7 +75,7 @@ fn main() {
             app.manage(mcp::Hub(data.join("tools.dat"), Default::default()));
             app.manage(shell::Shell::default());
             let window = app.get_webview_window("main").unwrap();
-            #[cfg(feature = "preview")]
+            #[cfg(all(windows, feature = "preview"))]
             preview::capture(window.clone());
             if let Some(monitor) = window.current_monitor()? {
                 let size = monitor

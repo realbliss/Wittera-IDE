@@ -1,7 +1,6 @@
 use crate::workspace::{err, Result, Workspace};
 use std::{
     io::{BufRead, BufReader, Read},
-    os::windows::process::CommandExt,
     path::PathBuf,
     process::{Command, Stdio},
     sync::{
@@ -14,7 +13,11 @@ use std::{
 use tauri::{ipc::Channel, State};
 #[derive(Default)]
 pub struct Shell(pub Mutex<Option<u32>>);
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+#[cfg(windows)]
 const HIDDEN: u32 = 0x08000000;
+#[cfg(windows)]
 fn system(name: &str) -> PathBuf {
     PathBuf::from(std::env::var_os("SystemRoot").unwrap_or("C:\\Windows".into()))
         .join("System32")
@@ -23,6 +26,14 @@ fn system(name: &str) -> PathBuf {
 impl Shell {
     pub fn stop(&self) {
         if let Some(pid) = self.0.lock().unwrap().as_ref() {
+            #[cfg(target_os = "macos")]
+            if *pid > 1 {
+                // Each command has its own process group.
+                unsafe {
+                    libc::killpg(*pid as i32, libc::SIGKILL);
+                }
+            }
+            #[cfg(windows)]
             let _ = Command::new(system("taskkill.exe"))
                 .args(["/F", "/T", "/PID", &pid.to_string()])
                 .creation_flags(HIDDEN)
@@ -79,10 +90,26 @@ async fn run(
         if pid.is_some() {
             return Err("Уже выполняется команда".into());
         }
+        #[cfg(windows)]
         let mut ps = Command::new(system("WindowsPowerShell\\v1.0\\powershell.exe"));
-        let child=ps.current_dir(dir).args(["-NoLogo","-NoProfile","-NonInteractive","-Command",
+        #[cfg(windows)]
+        ps.args(["-NoLogo","-NoProfile","-NonInteractive","-Command",
             &format!("[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $OutputEncoding = [Console]::OutputEncoding;\n{command}\nif (!$?) {{ exit 1 }}")])
-            .creation_flags(HIDDEN).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(err)?;
+            .creation_flags(HIDDEN);
+        #[cfg(target_os = "macos")]
+        let mut ps = {
+            use std::os::unix::process::CommandExt;
+            let mut zsh = Command::new("/bin/zsh");
+            zsh.process_group(0).args(["-f", "-c", &command]);
+            zsh
+        };
+        let child = ps
+            .current_dir(dir)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(err)?;
         *pid = Some(child.id());
         child
     };
@@ -137,7 +164,12 @@ mod tests {
         });
         let code = tauri::async_runtime::block_on(run(
             project.path().to_owned(),
-            "Get-Content -Encoding UTF8 -LiteralPath sample.txt".into(),
+            if cfg!(windows) {
+                "Get-Content -Encoding UTF8 -LiteralPath sample.txt"
+            } else {
+                "cat sample.txt"
+            }
+            .into(),
             channel,
             &shell,
         ))

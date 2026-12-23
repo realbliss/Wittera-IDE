@@ -1,3 +1,4 @@
+import { mac, quoteFile } from './platform'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
@@ -58,7 +59,7 @@ export function write(root: string, path: string, text: string, expected: string
   return call<void>('write_file', { root, path, text, expected })
 }
 export function runner(path: string) {
-  const quoted = "'./" + path.replaceAll("'", "''") + "'"
+  const quoted = quoteFile(path)
   switch (ext(path)) {
     case 'js':
     case 'mjs':
@@ -66,9 +67,12 @@ export function runner(path: string) {
     case 'ts':
       return 'node ' + quoted
     case 'py':
-      return 'python ' + quoted
+      return (mac ? 'python3 ' : 'python ') + quoted
     case 'ps1':
-      return '& ' + quoted
+      return (mac ? 'pwsh -File ' : '& ') + quoted
+    case 'sh':
+    case 'zsh':
+      return mac ? (ext(path) === 'sh' ? 'sh ' : 'zsh ') + quoted : ''
     case 'go':
       return 'go run ' + quoted
     case 'rs':

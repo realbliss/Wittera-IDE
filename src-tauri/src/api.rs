@@ -1,3 +1,5 @@
+#[cfg(target_os = "macos")]
+pub(crate) use crate::keychain::crypt;
 use crate::workspace::{atomic, err, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use reqwest::{Client, Url};
@@ -6,6 +8,7 @@ use serde_json::{json, Value};
 use std::{fs, path::PathBuf, sync::Mutex, time::Duration};
 use tauri::{ipc::Channel, State};
 use tokio::sync::oneshot;
+#[cfg(windows)]
 use windows_sys::Win32::{Foundation::LocalFree, Security::Cryptography::*};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -23,6 +26,7 @@ pub struct Profile {
 pub struct Vault(pub PathBuf, pub Mutex<()>);
 #[derive(Default)]
 pub struct Request(pub Mutex<Option<(String, oneshot::Sender<()>)>>);
+#[cfg(windows)]
 pub(crate) fn crypt(bytes: &[u8], protect: bool) -> Result<Vec<u8>> {
     use std::ptr::{null, null_mut};
     let raw = CRYPT_INTEGER_BLOB {

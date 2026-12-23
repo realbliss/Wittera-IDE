@@ -6,10 +6,11 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use reqwest::{header::HeaderValue, Client};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 use std::{
     collections::HashMap,
     io::{BufRead, BufReader, Read, Write},
-    os::windows::process::CommandExt,
     path::PathBuf,
     process::{Child, Command, Stdio},
     time::Duration,
@@ -46,7 +47,7 @@ impl Server {
             "stdio" => {
                 let name = self.address.to_ascii_lowercase();
                 if name.ends_with(".cmd") || name.ends_with(".bat") {
-                    return Err("Укажите исполняемый файл (.exe), например node.exe".into());
+                    return Err("Укажите исполняемый файл, например node".into());
                 }
                 if !self.credential.is_empty() {
                     serde_json::from_str::<HashMap<String, String>>(&self.credential).map_err(
@@ -93,12 +94,17 @@ fn launch(s: &Server) -> Result<Pipe> {
     cmd.args(&s.args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .creation_flags(0x08000000);
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000);
     // Do not share the IDE's inherited cloud credentials with local tools.
     cmd.env_clear();
     for var in [
         "PATH",
+        "HOME",
+        "LANG",
+        "TMPDIR",
+        "USER",
         "SystemRoot",
         "COMSPEC",
         "PATHEXT",
@@ -470,7 +476,7 @@ mod tests {
             id: "test".into(),
             kind: "stdio".into(),
             name: "test".into(),
-            address: "node.exe".into(),
+            address: "node".into(),
             args: vec![src.to_string_lossy().to_string()],
             credential: String::new(),
             protected: false,

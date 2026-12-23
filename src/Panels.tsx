@@ -1,3 +1,4 @@
+import { mac, terminalName, shortcut } from './platform'
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { Channel } from '@tauri-apps/api/core'
 import {
@@ -131,10 +132,10 @@ export function Explorer({
         <span className="space" />
         {side === 'files' && (
           <>
-            <Icon title="Новый файл · Ctrl+N" onClick={add}>
+            <Icon title={shortcut('Новый файл · Ctrl+N')} onClick={add}>
               <FilePlus2 />
             </Icon>
-            <Icon title="Открыть папку · Ctrl+O" onClick={choose}>
+            <Icon title={shortcut('Открыть папку · Ctrl+O')} onClick={choose}>
               <FolderOpen />
             </Icon>
           </>
@@ -214,7 +215,7 @@ export function Explorer({
       </div>
       <button className="openFolder" title={root} onClick={choose}>
         <FolderOpen size={16} />
-        Открыть папку<kbd>Ctrl O</kbd>
+        Открыть папку<kbd>{shortcut('Ctrl O')}</kbd>
       </button>
     </section>
   )
@@ -272,7 +273,7 @@ export function Terminal({
     onOutput.onmessage = (s) => print((v) => (v + s).slice(-200000))
     working.current = true
     running(true)
-    print((v) => v + 'PS ' + nameOf(root) + ' > ' + command + '\n')
+    print((v) => v + (mac ? '' : 'PS ') + nameOf(root) + (mac ? ' % ' : ' > ') + command + '\n')
     try {
       const code = await call<number>('execute', { root, command, onOutput })
       if (code) print((v) => v + '\nКод выхода · ' + code + '\n')
@@ -298,7 +299,7 @@ export function Terminal({
         {!log && (
           <span className="shellName">
             <Cmd size={14} />
-            PowerShell
+            {terminalName}
           </span>
         )}
         {busy && !log && (
@@ -332,10 +333,10 @@ export function Terminal({
             <pre>{output}</pre>
             {!busy ? (
               <div className="prompt" title={root}>
-                <span>PS</span> <b>{nameOf(root)}</b> <span>❯</span>
+                {!mac && <span>PS</span>} <b>{nameOf(root)}</b> <span>❯</span>
                 <input
                   ref={ref}
-                  aria-label="Команда PowerShell"
+                  aria-label={'Команда ' + terminalName}
                   value={input}
                   spellCheck={false}
                   autoComplete="off"

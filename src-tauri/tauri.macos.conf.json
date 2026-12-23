@@ -1,0 +1,31 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Wittera",
+        "width": 1480,
+        "height": 920,
+        "minWidth": 900,
+        "minHeight": 590,
+        "decorations": true,
+        "center": true,
+        "visible": false,
+        "backgroundColor": "#181919",
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/icon.png"
+    ],
+    "targets": [
+      "app"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "signingIdentity": "-"
+    }
+  }
+}

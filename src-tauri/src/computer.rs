@@ -1,4 +1,8 @@
 //! One user-reviewed frame and at most one approved input at a time.
+#[cfg(windows)]
+mod desktop;
+#[cfg(target_os = "macos")]
+#[path = "computer/macos.rs"]
 mod desktop;
 use crate::{
     api::{vision_response, Vault},
@@ -91,9 +95,17 @@ pub struct Computer(Arc<Mutex<Session>>);
 
 #[tauri::command]
 pub async fn computer_windows() -> Result<Vec<Target>> {
-    tauri::async_runtime::spawn_blocking(desktop::windows)
+    let result = tauri::async_runtime::spawn_blocking(desktop::windows)
         .await
-        .map_err(err)
+        .map_err(err)?;
+    #[cfg(windows)]
+    {
+        Ok(result)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        result
+    }
 }
 #[tauri::command]
 pub fn computer_stop(computer: State<Computer>) {
@@ -188,7 +200,16 @@ pub async fn computer_plan(
         frame
     };
     let prompt=serde_json::json!({"task":task,"image_width":frame.width,"image_height":frame.height,"previous_inputs":history}).to_string();
-    let request = vision_response(&vault, &profile, RULES, &prompt, &frame.image);
+    #[cfg(target_os = "macos")]
+    let rules = RULES
+        .replace("Windows application", "macOS application")
+        .replace(
+            "Ctrl+A Ctrl+F Ctrl+S Ctrl+Z Ctrl+Y",
+            "Cmd+A Cmd+F Cmd+S Cmd+Z Cmd+Shift+Z",
+        );
+    #[cfg(windows)]
+    let rules = RULES;
+    let request = vision_response(&vault, &profile, &rules, &prompt, &frame.image);
     let response = tokio::select! { _=rx=>return Err(STOPPED.into()), r=request=>r };
     let mut state = computer.0.lock().unwrap();
     if state.id != id {
@@ -211,6 +232,14 @@ pub async fn computer_act(
     window: tauri::WebviewWindow,
     computer: State<'_, Computer>,
 ) -> Result<()> {
+    #[cfg(target_os = "macos")]
+    let ide = {
+        if !window.is_focused().map_err(err)? {
+            return Err("Подтвердите шаг из активного окна Wittera.".into());
+        }
+        0
+    };
+    #[cfg(windows)]
     let ide = window.hwnd().map_err(err)?.0 as usize;
     let session = computer.0.clone();
     let (target, size, action) = session.lock().unwrap().consume(id)?;
@@ -221,7 +250,7 @@ pub async fn computer_act(
     })
     .await
     .map_err(err)??;
-    #[cfg(feature = "preview")]
+    #[cfg(all(windows, feature = "preview"))]
     crate::preview::INPUT_SENT.store(true, std::sync::atomic::Ordering::SeqCst);
     Ok(())
 }

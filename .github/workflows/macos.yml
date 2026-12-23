@@ -1,0 +1,35 @@
+name: Build macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: |
+          npm install -g pnpm@11.25.0
+          rustup update stable --no-self-update
+          rustup default stable
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: mac-universal-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - name: Test, build and verify both architectures
+        run: bash tools/build-macos.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Wittera-macOS
+          path: release/*-macOS-universal.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

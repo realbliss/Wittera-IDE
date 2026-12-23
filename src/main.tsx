@@ -1,3 +1,4 @@
+import { mac, terminalName, shortcut } from './platform'
 import { useEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -36,7 +37,7 @@ import '@fontsource/jetbrains-mono/400.css'
 import './styles.css'
 import './desktop.css'
 import './design.css'
-import { DesignMenu, currentDesign, designs, Outline, type Design } from './Design'
+import { DesignMenu, currentDesign, designs, type Design } from './Design'
 import { Monogram } from './Monogram'
 import { GitHub } from './GitHub'
 import {
@@ -68,13 +69,8 @@ function App() {
     if (next === design) return
     setDesign(next)
     localStorage.setItem('design', next)
-    if (next === 'focus') {
-      panel('')
-      if (!busy) terminal(false)
-    } else {
-      panel('files')
-      terminal(true)
-    }
+    panel('files')
+    terminal(true)
     agent(true)
     maxPanel(false)
   }
@@ -89,9 +85,9 @@ function App() {
     [docs, tabs] = useState<Doc[]>([]),
     [active, activate] = useState('')
   const [position, cursor] = useState<Cursor>({ line: 1, col: 1, selected: '' })
-  const [side, panel] = useState<Side>(design === 'focus' ? '' : 'files'),
+  const [side, panel] = useState<Side>('files'),
     [right, agent] = useState(true),
-    [bottom, terminal] = useState(design !== 'focus'),
+    [bottom, terminal] = useState(true),
     [big, maxPanel] = useState(false)
   const [modal, dialog] = useState(''),
     [menu, dropdown] = useState(''),
@@ -242,7 +238,7 @@ function App() {
     histories.current = []
     step.current = -1
     reset((v) => v + 1)
-    panel(currentDesign() === 'focus' ? '' : 'files')
+    panel('files')
     record([])
     log('Открыт проект · ' + dir)
     refresh()
@@ -341,23 +337,11 @@ function App() {
         left(
           Math.min(
             window.innerWidth * 0.3,
-            Math.max(
-              165,
-              design === 'console'
-                ? window.innerWidth - x
-                : (design === 'atlas' || design === 'wittera') && window.innerWidth >= 1060
-                  ? x
-                  : x - 49,
-            ),
+            Math.max(165, design === 'wittera' && window.innerWidth >= 1060 ? x : x - 49),
           ),
         )
       if (kind === 'right')
-        resize(
-          Math.min(
-            window.innerWidth * 0.46,
-            Math.max(310, design === 'console' ? x - 50 : window.innerWidth - x),
-          ),
-        )
+        resize(Math.min(window.innerWidth * 0.46, Math.max(310, window.innerWidth - x)))
       if (kind === 'up') {
         maxPanel(false)
         up(Math.max(100, Math.min(window.innerHeight * 0.65, window.innerHeight - y - 25)))
@@ -482,7 +466,7 @@ function App() {
         menus['Терминал'][1].run()
         return
       }
-      if (!e.ctrlKey || e.altKey) return
+      if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey) return
       const action: Record<string, () => void> = {
         KeyS: () => save(),
         KeyN: newFile,
@@ -542,7 +526,7 @@ function App() {
                       }}
                     >
                       {a.name}
-                      <kbd>{a.key}</kbd>
+                      <kbd>{shortcut(a.key)}</kbd>
                     </button>
                   ))}
                 </div>
@@ -564,7 +548,7 @@ function App() {
           <button className="locator" title="Быстрый переход к файлу" onClick={() => dialog('pick')}>
             <Search size={14} />
             <span>{nameOf(root)}</span>
-            <kbd>Ctrl P</kbd>
+            <kbd>{shortcut('Ctrl P')}</kbd>
           </button>
         </div>
         <span className="space" data-tauri-drag-region />
@@ -580,7 +564,7 @@ function App() {
           </Icon>
           <Icon
             className={side ? 'on' : ''}
-            title="Боковая панель · Ctrl+B"
+            title={shortcut('Боковая панель · Ctrl+B')}
             onClick={() => panel(side ? '' : 'files')}
           >
             <PanelLeft />
@@ -588,21 +572,27 @@ function App() {
           <Icon className={bottom ? 'on' : ''} title="Терминал" onClick={() => showConsole()}>
             <PanelBottom />
           </Icon>
-          <Icon className={right ? 'on' : ''} title="Агент · Ctrl+L" onClick={() => agent(!right)}>
+          <Icon
+            className={right ? 'on' : ''}
+            title={shortcut('Агент · Ctrl+L')}
+            onClick={() => agent(!right)}
+          >
             <PanelRight />
           </Icon>
         </div>
-        <div className="windows">
-          <Icon title="Свернуть" onClick={() => win.minimize()}>
-            <Minus />
-          </Icon>
-          <Icon title="Размер окна" onClick={() => win.toggleMaximize()}>
-            {maximized ? <Copy /> : <Square />}
-          </Icon>
-          <Icon title="Закрыть" onClick={requestQuit}>
-            <X />
-          </Icon>
-        </div>
+        {!mac && (
+          <div className="windows">
+            <Icon title="Свернуть" onClick={() => win.minimize()}>
+              <Minus />
+            </Icon>
+            <Icon title="Размер окна" onClick={() => win.toggleMaximize()}>
+              {maximized ? <Copy /> : <Square />}
+            </Icon>
+            <Icon title="Закрыть" onClick={requestQuit}>
+              <X />
+            </Icon>
+          </div>
+        )}
       </header>
       {menu && <div className="backdrop" onClick={() => dropdown('')} />}
       <div className="workspace">
@@ -615,7 +605,7 @@ function App() {
             <Files />
           </Icon>
           <Icon
-            title="Поиск · Ctrl+Shift+F"
+            title={shortcut('Поиск · Ctrl+Shift+F')}
             className={side === 'search' ? 'active' : ''}
             onClick={() => showSide('search')}
           >
@@ -640,7 +630,7 @@ function App() {
           <Icon title="Модели и API-ключи" onClick={connect}>
             <KeyRound />
           </Icon>
-          <Icon title="Настройки · Ctrl+," onClick={() => dialog('settings')}>
+          <Icon title={shortcut('Настройки · Ctrl+,')} onClick={() => dialog('settings')}>
             <Settings />
           </Icon>
         </aside>
@@ -680,7 +670,7 @@ function App() {
                       </Icon>
                     </div>
                   ))}
-                  <Icon title="Новый файл · Ctrl+N" onClick={newFile}>
+                  <Icon title={shortcut('Новый файл · Ctrl+N')} onClick={newFile}>
                     <Plus />
                   </Icon>
                 </div>
@@ -695,7 +685,11 @@ function App() {
                       <Play />
                     </Icon>
                   )}
-                  <Icon title="Сохранить · Ctrl+S" disabled={!dirty(doc)} onClick={() => save()}>
+                  <Icon
+                    title={shortcut('Сохранить · Ctrl+S')}
+                    disabled={!dirty(doc)}
+                    onClick={() => save()}
+                  >
                     <Save />
                   </Icon>
                   <Icon
@@ -732,9 +726,6 @@ function App() {
                     />
                   ))}
                 </div>
-                {design === 'focus' && (
-                  <Outline doc={doc} line={position.line} jump={(line) => focus(active, line)} />
-                )}
               </div>
             </>
           ) : (
@@ -743,15 +734,15 @@ function App() {
               <h1>Wittera</h1>
               <button onClick={choose}>
                 <FolderOpen />
-                Открыть папку<kbd>Ctrl O</kbd>
+                Открыть папку<kbd>{shortcut('Ctrl O')}</kbd>
               </button>
               <button onClick={newFile}>
                 <FilePlus2 />
-                Новый файл<kbd>Ctrl N</kbd>
+                Новый файл<kbd>{shortcut('Ctrl N')}</kbd>
               </button>
               <button onClick={() => dialog('pick')}>
                 <Search />
-                Найти файл<kbd>Ctrl P</kbd>
+                Найти файл<kbd>{shortcut('Ctrl P')}</kbd>
               </button>
             </div>
           )}
@@ -771,7 +762,6 @@ function App() {
         <div className="agentWrap" style={{ display: right ? 'flex' : 'none' }}>
           <Agent
             design={design}
-            jump={(line) => focus(active, line)}
             key={session}
             {...{ root, doc, docs, profiles, profile, connect, notify, applied }}
             selection={doc ? position.selected : ''}
@@ -794,7 +784,7 @@ function App() {
         )}
         <button onClick={() => showConsole()}>
           <SquareTerminal size={14} />
-          {busy ? 'Выполняется' : 'PowerShell'}
+          {busy ? 'Выполняется' : terminalName}
         </button>
         <span className="space" />
         {doc && (

@@ -2,7 +2,6 @@ use serde::Serialize;
 use std::{
     fs,
     io::Write,
-    os::windows::{fs::MetadataExt, process::CommandExt},
     path::{Path, PathBuf},
     process::Command,
     sync::Mutex,
@@ -14,7 +13,18 @@ pub fn err(e: impl ToString) -> String {
 }
 pub struct Workspace(pub Mutex<PathBuf>);
 const MAX: u64 = 3 * 1024 * 1024;
-const REPARSE: u32 = 0x400;
+#[cfg(windows)]
+use std::os::windows::{fs::MetadataExt, process::CommandExt};
+fn linked(meta: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        meta.file_attributes() & 0x400 != 0
+    }
+    #[cfg(unix)]
+    {
+        meta.file_type().is_symlink()
+    }
+}
 const IGNORE: &[&str] = &[
     ".git",
     "node_modules",
@@ -24,11 +34,26 @@ const IGNORE: &[&str] = &[
     "__pycache__",
     ".next",
     ".idea",
+    ".DS_Store",
 ];
 pub fn atomic(path: &Path, text: &str, create: bool) -> Result<()> {
     let mut tmp =
         tempfile::NamedTempFile::new_in(path.parent().ok_or("Нет папки")?).map_err(err)?;
     tmp.write_all(text.as_bytes()).map_err(err)?;
+    #[cfg(unix)]
+    if !create {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = path.symlink_metadata() {
+            if linked(&meta) {
+                return Err("Замена ссылки запрещена".into());
+            }
+            tmp.as_file()
+                .set_permissions(fs::Permissions::from_mode(
+                    meta.permissions().mode() & 0o777,
+                ))
+                .map_err(err)?;
+        }
+    }
     tmp.as_file().sync_all().map_err(err)?;
     if create {
         tmp.persist_noclobber(path)
@@ -134,7 +159,7 @@ fn resolve(root: &Path, path: &str, parents: bool) -> Result<PathBuf> {
     for (i, s) in parts.iter().enumerate() {
         p.push(s);
         match p.symlink_metadata() {
-            Ok(meta) if meta.file_attributes() & REPARSE != 0 => {
+            Ok(meta) if linked(&meta) => {
                 return Err("Ссылки и точки подключения не поддерживаются".into())
             }
             Ok(_) => {}
@@ -179,7 +204,7 @@ pub fn listing(root: String, path: String, state: State<Workspace>) -> Result<Ve
             continue;
         }
         let Ok(meta) = e.metadata() else { continue };
-        if meta.file_attributes() & REPARSE != 0 {
+        if linked(&meta) {
             continue;
         }
         files.push(Entry {
@@ -249,8 +274,7 @@ pub async fn search(
             .filter_entry(|e| {
                 e.depth() == 0
                     || (!IGNORE.contains(&e.file_name().to_string_lossy().as_ref())
-                        && e.metadata()
-                            .is_ok_and(|m| m.file_attributes() & REPARSE == 0))
+                        && e.metadata().is_ok_and(|m| !linked(&m)))
             })
             .build();
         for entry in walker.flatten().take(30000) {
@@ -298,9 +322,11 @@ pub async fn search(
 pub async fn git_status(root: String, state: State<'_, Workspace>) -> Result<Vec<String>> {
     let base = state.path(&root)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let out = Command::new("git.exe")
+        let mut git = Command::new("git");
+        #[cfg(windows)]
+        git.creation_flags(0x08000000);
+        let out = git
             .current_dir(base)
-            .creation_flags(0x08000000)
             .args([
                 "--no-optional-locks",
                 "-c",
@@ -350,6 +376,22 @@ mod tests {
         ] {
             assert!(resolve(Path::new("."), name, false).is_err(), "{name}")
         }
+    }
+    #[cfg(unix)]
+    #[test]
+    fn rejects_symlinks_and_preserves_execute_bits() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+        let root = tempfile::tempdir().unwrap();
+        let p = root.path();
+        save(p, "run.sh", "echo a", None).unwrap();
+        std::fs::set_permissions(p.join("run.sh"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        save(p, "run.sh", "echo b", Some("echo a".into())).unwrap();
+        assert_eq!(
+            p.join("run.sh").metadata().unwrap().permissions().mode() & 0o777,
+            0o755
+        );
+        symlink(p, p.join("link")).unwrap();
+        assert!(resolve(p, "link/run.sh", false).is_err());
     }
     #[test]
     fn conflicts() {

@@ -149,14 +149,6 @@
   padding: 0 12px;
   min-height: 34px;
 }
-@media (max-width: 1120px) {
-  [data-design='focus'] .agent:has(.welcome) .agentHead b {
-    max-width: 75px;
-  }
-  [data-design='focus'][data-side='visible'] .agent:has(.welcome) .welcome {
-    display: none;
-  }
-}
 @media (max-height: 740px) {
   .computer {
     gap: 7px;

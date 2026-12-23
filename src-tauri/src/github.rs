@@ -1,7 +1,6 @@
 use crate::workspace::{atomic, err, Result, Workspace};
 use std::{
     io::{BufRead, BufReader, Read},
-    os::windows::process::CommandExt,
     path::{Path, PathBuf},
     process::{Command, Stdio},
     thread,
@@ -9,6 +8,19 @@ use std::{
 };
 use tauri::{ipc::Channel, Manager, State};
 
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+#[cfg(target_os = "macos")]
+fn gh_bin() -> PathBuf {
+    if let Ok(path) = std::env::current_exe() {
+        let tool = path.with_file_name("gh");
+        if tool.is_file() {
+            return tool;
+        }
+    }
+    "gh".into()
+}
+#[cfg(windows)]
 fn gh_bin() -> PathBuf {
     let file = std::env::current_exe().unwrap().with_file_name("gh.exe");
     if file.exists() {
@@ -28,10 +40,11 @@ fn process(dir: &Path, gh: bool) -> Command {
     let mut c = Command::new(if gh {
         bin.clone()
     } else {
-        PathBuf::from("git.exe")
+        PathBuf::from("git")
     });
-    c.creation_flags(0x08000000)
-        .current_dir(dir)
+    #[cfg(windows)]
+    c.creation_flags(0x08000000);
+    c.current_dir(dir)
         .env("GH_NO_UPDATE_NOTIFIER", "1")
         .env("GH_NO_EXTENSION_UPDATE_NOTIFIER", "1")
         .env("GH_PROMPT_DISABLED", "1")
@@ -389,7 +402,7 @@ mod tests {
             ("commit.gpgsign", "false"),
             ("core.hooksPath", "disabled"),
         ] {
-            assert!(Command::new("git.exe")
+            assert!(Command::new("git")
                 .current_dir(dir)
                 .args(["config", "--local", k, v])
                 .status()

@@ -1,3 +1,4 @@
+import { protection } from './platform'
 import { useState } from 'react'
 import {
   Check,
@@ -239,7 +240,7 @@ export function Connections({
           </div>
           <div className="secure">
             <ShieldCheck size={16} />
-            Ключ шифруется через Windows DPAPI. Запросы идут на указанный адрес.
+            Защита ключа — {protection}. Запросы идут на указанный адрес.
           </div>
           {status && <div className={status.startsWith('✓') ? 'good' : 'error'}>{status}</div>}
           <div className="actions">

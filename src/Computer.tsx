@@ -1,3 +1,4 @@
+import { mac, osName } from './platform'
 import { useEffect, useRef, useState } from 'react'
 import { Camera, Check, Crosshair, Monitor, RefreshCw, Send, Square, Timer } from 'lucide-react'
 import { call, type Profile } from './core'
@@ -165,12 +166,18 @@ export function Computer({ profile, profiles, initial, close, connect, running }
   return (
     <Modal title="Управление компьютером" wide close={leave}>
       <div className="computer">
+        {mac && (
+          <div className="pcPrivacy">
+            Для снимков разрешите запись экрана, для ввода — универсальный доступ в настройках
+            конфиденциальности macOS.
+          </div>
+        )}
         <div className="pcGrid">
           <label>
-            Окно Windows
+            Окно {osName}
             <div className="pcSelect">
               <select
-                aria-label="Окно Windows"
+                aria-label={'Окно ' + osName}
                 disabled={busy}
                 value={selected}
                 onChange={(e) => {

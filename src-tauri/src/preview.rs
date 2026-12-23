@@ -146,27 +146,11 @@ pub fn capture(window: tauri::WebviewWindow) {
         let base = std::env::current_dir().unwrap().join(".tools");
         let normal = [
             (
-                "preview",
-                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="atlas"]').click(),30);if(document.documentElement.dataset.theme==='night')document.querySelector('.layout button').click()"#,
+                "wittera",
+                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="wittera"]').click(),30);if(document.documentElement.dataset.theme==='night')document.querySelector('.layout button').click()"#,
             ),
             (
-                "night",
-                r#"document.querySelector('.layout button').click()"#,
-            ),
-            (
-                "console",
-                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="console"]').click(),30)"#,
-            ),
-            (
-                "console-light",
-                r#"document.querySelector('.layout button').click()"#,
-            ),
-            (
-                "focus",
-                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="focus"]').click(),30)"#,
-            ),
-            (
-                "focus-night",
+                "wittera-night",
                 r#"document.querySelector('.layout button').click()"#,
             ),
             (
@@ -178,14 +162,6 @@ pub fn capture(window: tauri::WebviewWindow) {
                 r#"document.querySelector('.layout button').click()"#,
             ),
             (
-                "wittera",
-                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="wittera"]').click(),30)"#,
-            ),
-            (
-                "wittera-night",
-                r#"document.querySelector('.layout button').click()"#,
-            ),
-            (
                 "menu",
                 r#"document.querySelector('.designTrigger').click()"#,
             ),
@@ -194,8 +170,8 @@ pub fn capture(window: tauri::WebviewWindow) {
                 r#"document.querySelector('.designTrigger').click()"#,
             ),
             (
-                "atlas-again",
-                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="atlas"]').click(),30)"#,
+                "return-to-default",
+                r#"document.querySelector('.designTrigger').click();setTimeout(()=>document.querySelector('[data-design-option="wittera"]').click(),30)"#,
             ),
             (
                 "agents",
@@ -313,7 +289,9 @@ pub fn capture(window: tauri::WebviewWindow) {
             }
             window.eval("document.querySelector('.modal .secondary')?.click();setTimeout(()=>document.querySelector('.windows button:last-child').click(),180);setTimeout(()=>document.querySelector('.modal .primary')?.click(),400)").unwrap();
         } else {
-            window.eval("document.querySelector('.modalHead button').click();document.querySelector('.layout button').click()").unwrap();
+            window
+                .eval("document.querySelector('.modalHead button').click()")
+                .unwrap();
             std::thread::sleep(std::time::Duration::from_millis(300));
             // Drive the same titlebar button as the packaged app. A stuck process fails the test.
             window

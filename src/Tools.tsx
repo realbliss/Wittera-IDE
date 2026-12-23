@@ -1,3 +1,4 @@
+import { mac, protection } from './platform'
 import { useState } from 'react'
 import { Bot, Check, Plus, PlugZap, Play, Trash2, Wrench, LoaderCircle } from 'lucide-react'
 import { Modal, Icon } from './ui'
@@ -290,7 +291,7 @@ export function ToolManager({
             {s.kind === 'http' ? 'Адрес MCP' : 'Исполняемый файл'}
             <input
               value={s.address}
-              placeholder={s.kind === 'http' ? 'http://127.0.0.1:3000/mcp' : 'node.exe'}
+              placeholder={s.kind === 'http' ? 'http://127.0.0.1:3000/mcp' : mac ? 'node' : 'node.exe'}
               onChange={(e) => patch({ address: e.target.value })}
             />
           </label>
@@ -332,7 +333,7 @@ export function ToolManager({
           <small>
             {s.kind === 'stdio'
               ? '«Подключить» запускает программу с правами вашего пользователя. Используйте доверенный файл и абсолютные пути.'
-              : 'Поддерживаются HTTPS и HTTP на localhost. Данные подключения шифруются Windows DPAPI.'}
+              : 'Поддерживаются HTTPS и HTTP на localhost. Защита данных — ' + protection + '.'}
           </small>
           {error && <p className="error">{error}</p>}
           <div className="actions">

@@ -41,7 +41,7 @@ import { instructions, parts, sensitive } from './agentLogic'
 import { FIcon, Icon, Modal, Picker, Mark } from './ui'
 import { Computer } from './Computer'
 import { ClassicMark } from './Monogram'
-import { Atlas, LineMeter, type Design } from './Design'
+import { type Design } from './Design'
 import { UsersRound, Wrench, Timer, PlusCircle } from 'lucide-react'
 import { duration } from './agentLogic'
 import {
@@ -84,7 +84,6 @@ type Message = {
 type Review = { path: string; original: string | null; updated: string }
 type Props = {
   design: Design
-  jump: (line: number) => void
   root: string
   doc?: Doc
   docs: Doc[]
@@ -109,7 +108,6 @@ const quick = [
 ]
 export function Agent({
   design,
-  jump,
   root,
   doc,
   docs,
@@ -380,7 +378,6 @@ export function Agent({
       {!thread.length ? (
         <div className="welcome">
           <div>
-            {design === 'atlas' && <Atlas />}
             {design === 'classic' ? (
               <>
                 <ClassicMark />
@@ -406,7 +403,6 @@ export function Agent({
                 )}
               </div>
             )}
-            {design === 'console' && <LineMeter doc={doc} jump={jump} />}
             <div className="quick">
               {quick.map(({ icon: Glyph, label, text }, index) => (
                 <button
@@ -416,8 +412,8 @@ export function Agent({
                     inputRef.current?.focus()
                   }}
                 >
-                  {design === 'focus' || design === 'classic' ? (
-                    <Glyph size={design === 'classic' ? 16 : 14} />
+                  {design === 'classic' ? (
+                    <Glyph size={16} />
                   ) : (
                     <span className="actionIndex">{String(index + 1).padStart(2, '0')}</span>
                   )}
