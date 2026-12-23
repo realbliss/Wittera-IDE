@@ -1,0 +1,826 @@
+/* Workspace compositions share a common control surface. */
+.brand {
+  font: 670 18px/1 var(--ui);
+  letter-spacing: -0.75px;
+  padding-left: 14px;
+  gap: 8px;
+}
+.brand span {
+  pointer-events: none;
+}
+header {
+  height: 46px;
+}
+header .finder {
+  position: static;
+  transform: none;
+  margin: 0 auto;
+  min-width: 0;
+}
+header > .space {
+  flex: 0.12;
+  min-width: 14px;
+}
+header nav {
+  margin-right: 12px;
+}
+header .locator {
+  min-width: 0;
+  max-width: 24vw;
+  position: relative;
+}
+header .locator kbd {
+  right: 10px;
+}
+header .designMenu {
+  position: relative;
+  margin: 0 12px 0 8px;
+  flex: none;
+}
+.designTrigger {
+  font-size: 12px;
+  color: var(--ink);
+  height: 28px;
+  padding: 0 8px;
+  font-weight: 540;
+}
+.designTrigger svg:last-child {
+  color: var(--muted);
+}
+.designChoices {
+  right: 0;
+  top: calc(100% + 6px);
+  padding: 6px;
+  min-width: 280px;
+}
+.designChoices button {
+  padding: 10px;
+  gap: 12px;
+  font-weight: 570;
+}
+.designChoices button > span {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  flex: 1;
+}
+.designChoices small {
+  font-weight: 400;
+  font-size: 11.5px;
+}
+.designChoices button:hover {
+  color: var(--ink);
+}
+.codeFrame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.code {
+  min-width: 0;
+}
+.workspace {
+  position: relative;
+}
+.agentHead {
+  height: 42px;
+}
+.agentHead > b {
+  font-size: 13px;
+  font-weight: 610;
+}
+.welcome {
+  text-align: left;
+}
+.welcome > div {
+  padding: 24px clamp(19px, 1.8vw, 33px);
+  max-width: 505px;
+  min-width: 0;
+}
+.fileOverview h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: -1.4px;
+  margin: 6px 0;
+}
+.fileOverview small,
+.actionIndex,
+.meterScale,
+.outline > div {
+  font: 10.5px var(--mono);
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.fileOverview p {
+  font-size: 12px;
+  margin: 6px 0 22px;
+}
+.fileOverview p span {
+  margin: 0 5px;
+  opacity: 0.65;
+}
+.quick {
+  width: 100%;
+  gap: 0;
+}
+.quick button {
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  height: 44px;
+  font-weight: 490;
+  font-size: 13px;
+  gap: 18px;
+}
+.quick button:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.quick button:hover {
+  background: none;
+  color: var(--strong);
+}
+.quick button:hover svg:last-child {
+  color: var(--ink);
+  transform: translate(1px, -1px);
+}
+.quick button:hover .actionIndex {
+  color: var(--strong);
+}
+.quick svg {
+  transition: transform 0.16s ease;
+}
+.composeWrap {
+  margin: 0 16px 16px;
+}
+.composer {
+  border-radius: 7px;
+  box-shadow: none;
+  padding: 11px;
+}
+.composer textarea {
+  margin: 10px 0 6px;
+}
+.composeBar button,
+.contexts button {
+  border-radius: 4px;
+}
+.chip {
+  background: var(--panel);
+  border-color: var(--border);
+}
+.composeBar .send {
+  border-radius: 5px;
+  width: 30px;
+  height: 30px;
+}
+.menu.above {
+  max-width: min(100%, 400px);
+}
+footer {
+  height: 27px;
+}
+footer .accent {
+  font-weight: 540;
+}
+@media (max-width: 1210px) {
+  header .locator {
+    max-width: 18vw;
+  }
+  header .locator kbd {
+    display: none;
+  }
+  header nav {
+    margin: 0;
+  }
+  header > .space {
+    min-width: 0;
+    flex: 0.2;
+  }
+  .windows .icon {
+    width: 36px;
+  }
+  .designTrigger {
+    padding: 0 4px;
+  }
+  .composeWrap {
+    margin: 0 10px 10px;
+  }
+  .composer {
+    padding: 8px;
+  }
+}
+@media (max-width: 1000px) {
+  header .locator {
+    width: 132px;
+  }
+  header .finder > .icon {
+    display: none;
+  }
+}
+
+/* Atlas: ink, a quiet paper stock, and an engraved horizon. */
+:is([data-design='atlas'], [data-design='wittera']) {
+  --serif: Georgia, 'Times New Roman', serif;
+  --atlas-paper: var(--panel);
+}
+:is([data-design='atlas'], [data-design='wittera']) header {
+  height: 50px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .brand {
+  font: 600 24px/1 var(--serif);
+  letter-spacing: -1.25px;
+  color: var(--strong);
+  padding-left: 19px;
+  gap: 10px;
+  margin-right: 8px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .brand svg {
+  color: inherit;
+  width: 26px;
+}
+:is([data-design='atlas'], [data-design='wittera']) header .windows .icon {
+  height: 49px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .tabBar,
+:is([data-design='atlas'], [data-design='wittera']) .tabScroll,
+:is([data-design='atlas'], [data-design='wittera']) .agentHead {
+  height: 44px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .tab {
+  border: none;
+  padding-left: 18px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .tab.current:before {
+  inset: auto 12px 0 12px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .crumbs {
+  border: 0;
+  height: 34px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .treeItem {
+  height: 30px;
+  border-radius: 2px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .treeRoot {
+  letter-spacing: 0;
+  font: 600 14px var(--ui);
+  text-transform: none;
+  height: 32px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .agentHead {
+  padding-left: 22px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .agentHead > b {
+  font: 600 17px var(--serif);
+  letter-spacing: -0.4px;
+  margin-left: 0;
+}
+:is([data-design='atlas'], [data-design='wittera']) .agentHead > svg {
+  display: none;
+}
+:is([data-design='atlas'], [data-design='wittera']) .agentHead > .icon svg {
+  width: 15px;
+  height: 15px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .agentHead .icon {
+  margin-left: 4px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .explorer .panelHead b {
+  font: 600 17px var(--serif);
+  letter-spacing: -0.4px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .sideBody {
+  padding-inline: 11px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .welcome > div {
+  margin: clamp(12px, 6vh, 78px) auto auto;
+}
+.atlasArt {
+  display: block;
+  width: 100%;
+  max-height: min(20vh, 188px);
+  margin: 0 auto 23px;
+  color: var(--ink);
+}
+:is([data-design='atlas'], [data-design='wittera']) .fileOverview h2 {
+  font: italic 38px/1.1 var(--serif);
+  letter-spacing: -1.5px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .fileOverview p {
+  font: 11.5px var(--mono);
+  margin-bottom: 26px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .quick button {
+  height: 45px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .actionIndex {
+  font: italic 14px var(--serif);
+  letter-spacing: 0.1px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .composeWrap {
+  margin: 0 18px 18px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .composer {
+  border-radius: 4px;
+}
+:is([data-design='atlas'], [data-design='wittera']) .composeBar .mode {
+  background: none;
+}
+:is([data-design='atlas'], [data-design='wittera']) .composer:focus-within {
+  border-color: var(--text);
+}
+@media (min-width: 1060px) {
+  :is([data-design='atlas'], [data-design='wittera'])[data-side='visible'] .rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    flex-direction: row;
+    width: clamp(214px, var(--left), 24vw);
+    height: 44px;
+    background: var(--panel);
+    border-color: var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0 8px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  :is([data-design='atlas'], [data-design='wittera'])[data-side='visible'] .rail .space {
+    display: none;
+  }
+  :is([data-design='atlas'], [data-design='wittera'])[data-side='visible'] .rail .icon {
+    height: 28px;
+    width: 14%;
+    max-width: 32px;
+    border-radius: 4px;
+    color: var(--muted);
+  }
+  :is([data-design='atlas'], [data-design='wittera'])[data-side='visible'] .rail .icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  :is([data-design='atlas'], [data-design='wittera'])[data-side='visible'] .rail .icon:hover {
+    background: var(--hover);
+    color: var(--strong);
+  }
+  :is([data-design='atlas'], [data-design='wittera'])[data-side='visible'] .rail .icon.active {
+    color: var(--ink);
+    background: var(--select);
+  }
+  :is([data-design='atlas'], [data-design='wittera']) .explorer {
+    padding-top: 53px;
+    min-width: 214px;
+  }
+}
+
+/* Console: fixed-pitch controls and a navigable map of line lengths. */
+[data-design='console'] {
+  --ui: var(--mono);
+}
+[data-design='console'] :is(button, .field, .composer, .chip, .tab, select, .treeItem, .locator) {
+  border-radius: 1px;
+}
+[data-design='console'] .brand {
+  font: 700 17px var(--mono);
+  letter-spacing: -0.8px;
+}
+[data-design='console'] .brand span:after {
+  content: '_';
+  opacity: 0.65;
+}
+[data-design='console'] .agentWrap {
+  order: 1;
+}
+[data-design='console'] .agentSash {
+  order: 2;
+}
+[data-design='console'] .center {
+  order: 3;
+}
+[data-design='console'] .filesSash {
+  order: 4;
+}
+[data-design='console'] .explorer {
+  order: 5;
+  border-left: 1px solid var(--border);
+  border-right: none;
+}
+[data-design='console'] .agent {
+  border-right: 1px solid var(--border);
+  border-left: none;
+}
+[data-design='console'] .agentHead,
+[data-design='console'] .explorer .panelHead {
+  border-bottom: 1px solid var(--border);
+}
+[data-design='console'] .panelHead b {
+  font: 12px var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+[data-design='console'] .treeItem,
+[data-design='console'] .treeRoot {
+  height: 25px;
+  font: 12px var(--mono);
+}
+[data-design='console'] .fileOverview h2 {
+  font: 620 29px var(--mono);
+  letter-spacing: -1.6px;
+}
+[data-design='console'] .welcome > div {
+  margin: clamp(6px, 5vh, 84px) auto auto;
+}
+[data-design='console'] .quick button {
+  height: 37px;
+  font: 12px var(--mono);
+}
+[data-design='console'] .quick .actionIndex:before {
+  content: '[';
+}
+[data-design='console'] .quick .actionIndex:after {
+  content: ']';
+}
+[data-design='console'] .composer {
+  background: var(--bg);
+  border-top: 2px solid var(--ink);
+}
+[data-design='console'] .composeBar button {
+  font: 11px var(--mono);
+}
+[data-design='console'] .composeBar .send {
+  border-radius: 0;
+}
+[data-design='console'] .composer textarea {
+  font: 12.5px/1.5 var(--mono);
+}
+[data-design='console'] .rail .icon {
+  border-radius: 2px;
+}
+[data-design='console'] .rail .icon svg {
+  width: 18px;
+}
+[data-design='console'] .agent .messages {
+  font:
+    13px/1.65 'Inter Variable',
+    sans-serif;
+}
+.meter {
+  margin: 30px 0 32px;
+}
+.meterScale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+.meterBars {
+  display: flex;
+  gap: 1px;
+  height: clamp(72px, 12vh, 160px);
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent calc(25% - 1px),
+    var(--border) 25%
+  );
+}
+.meterBars button {
+  padding: 0;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+.meterBars i {
+  background: var(--text);
+  width: 80%;
+  max-width: 12px;
+}
+.meterBars button:hover,
+.meterBars button:focus-visible {
+  background: var(--select);
+}
+.meterBars button:hover i {
+  background: var(--strong);
+}
+.ruler {
+  margin-top: 5px;
+  height: 6px;
+  border-top: 1px solid var(--edge);
+  background: repeating-linear-gradient(to right, var(--edge) 0 1px, transparent 1px 3.125%);
+}
+
+/* Focus: dock the composer beneath the editor. The actual views stay mounted. */
+[data-design='focus'] .workspace {
+  display: grid;
+  grid-template-columns: 46px auto 0 minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--bg);
+}
+[data-design='focus'] .rail {
+  width: 46px;
+  grid-area: 1 / 1 / -1 / 2;
+  background: var(--panel);
+  border-color: var(--border);
+}
+[data-design='focus'] .explorer {
+  grid-area: 1 / 2 / -1 / 3;
+}
+[data-design='focus'] .filesSash {
+  grid-area: 1 / 3 / -1 / 4;
+}
+[data-design='focus'] .agentSash {
+  display: none;
+}
+[data-design='focus'] .center {
+  grid-area: 1 / 4 / 2 / 5;
+  min-width: 0;
+}
+[data-design='focus'] .tabBar {
+  padding: 0 14px;
+}
+[data-design='focus'] .tab {
+  height: 29px;
+  border: 0;
+  border-radius: 5px;
+}
+[data-design='focus'] .tab.current {
+  background: var(--bg);
+}
+[data-design='focus'] .tab.current:before {
+  display: none;
+}
+[data-design='focus'] .crumbs {
+  padding-left: 28px;
+  border-bottom: 0;
+}
+[data-design='focus'] .editor .cm-scroller {
+  font-size: calc(var(--fontSize) + 1px);
+  line-height: 1.75;
+}
+[data-design='focus'] .editor .cm-content {
+  padding-top: 12px;
+}
+[data-design='focus'] .editor .cm-gutters {
+  padding-left: 17px;
+}
+[data-design='focus'] .codeFrame {
+  padding: 0 1.5vw 0 0;
+}
+.outline {
+  width: clamp(156px, 18vw, 260px);
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  margin: 9px 0 18px 16px;
+  padding: 8px 0 5px 16px;
+}
+.outline > div {
+  padding: 0 6px 12px;
+}
+.outline button {
+  padding: 7px;
+  gap: 14px;
+  font: 12px var(--mono);
+  color: var(--muted);
+  width: 100%;
+}
+.outline button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.outline small {
+  font-size: 10px;
+  opacity: 0.8;
+}
+.outline button.reading {
+  color: var(--ink);
+  font-weight: 650;
+}
+[data-design='focus'] .agentWrap {
+  grid-area: 2 / 4 / 3 / 5;
+  width: auto;
+  min-width: 0;
+}
+[data-design='focus'] .agent {
+  border: 0;
+  border-top: 1px solid var(--border);
+  max-height: 49vh;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  background: var(--panel);
+  padding: 0 20px 11px;
+}
+[data-design='focus'] .agentHead {
+  grid-area: 1 / 1 / 2 / -1;
+  border: 0;
+  height: 40px;
+  padding: 0;
+}
+[data-design='focus'] .agentHead .space {
+  flex: 0;
+  margin-left: 10px;
+}
+[data-design='focus'] .agentHead .icon:last-child {
+  margin-left: auto;
+}
+[data-design='focus'] .agentHead b {
+  max-width: 135px;
+}
+[data-design='focus'] .agent:has(.welcome) .agentHead {
+  grid-column: 1/2;
+}
+[data-design='focus'] .agent:has(.welcome) .agentHead .icon:last-child {
+  margin-left: 1px;
+}
+[data-design='focus'] .agent:has(.messages) {
+  grid-template-rows: 40px minmax(0, 1fr) auto;
+}
+[data-design='focus'] .messages {
+  grid-column: 1/-1;
+  width: 100%;
+  max-width: 1050px;
+  margin: auto;
+  padding: 6px 16px;
+  max-height: 100%;
+}
+[data-design='focus'] .composeWrap {
+  grid-column: 1/-1;
+  margin: 0;
+  min-width: 0;
+}
+[data-design='focus'] .composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 9px;
+}
+[data-design='focus'] .contexts {
+  flex: none;
+  max-width: 24%;
+  max-height: 80px;
+}
+[data-design='focus'] .composer textarea {
+  min-height: 25px;
+  margin: 0;
+  width: 0;
+  flex: 1;
+  max-height: 15vh;
+}
+[data-design='focus'] .composeBar {
+  flex: none;
+  max-width: 42%;
+  min-width: 0;
+}
+[data-design='focus'] .composeBar .send {
+  margin-left: 5px;
+}
+[data-design='focus'] .welcome {
+  grid-area: 1 / 2 / 2 / 3;
+  align-items: center;
+}
+[data-design='focus'] .welcome > div {
+  margin: 0;
+  padding: 0;
+}
+[data-design='focus'] .fileOverview {
+  display: none;
+}
+[data-design='focus'] .quick {
+  display: flex;
+  gap: 5px;
+}
+[data-design='focus'] .quick button {
+  font-size: 11.5px;
+  height: 29px;
+  gap: 6px;
+  padding: 0 9px;
+  border: none;
+  color: var(--text);
+}
+[data-design='focus'] .quick button:hover {
+  background: var(--hover);
+}
+[data-design='focus'] .quick svg:last-child {
+  display: none;
+}
+[data-design='focus'] .menu.above {
+  left: auto;
+  right: 40px;
+}
+@media (max-width: 1100px) {
+  [data-design='focus'] .outline {
+    display: none;
+  }
+  [data-design='focus'][data-side='visible'] .quick button {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  [data-design='focus'][data-side='visible'] .quick svg {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  :is([data-design='atlas'], [data-design='wittera']) .welcome > div,
+  [data-design='console'] .welcome > div {
+    margin: auto;
+    padding: 10px 20px;
+  }
+  .atlasArt {
+    max-height: 14vh;
+    margin-bottom: 10px;
+  }
+  :is([data-design='atlas'], [data-design='wittera']) .fileOverview h2 {
+    font-size: 29px;
+  }
+  :is([data-design='atlas'], [data-design='wittera']) .fileOverview p {
+    margin-bottom: 14px;
+  }
+  :is([data-design='atlas'], [data-design='wittera']) .quick button {
+    height: 35px;
+  }
+  :is([data-design='atlas'], [data-design='wittera']) .composeWrap {
+    margin: 0 10px 10px;
+  }
+  .meter {
+    margin: 16px 0;
+  }
+}
+
+/* Shared palette comes from :root for each light level. */
+[data-design='wittera'] {
+  --serif: var(--ui);
+}
+[data-design='wittera'] .brand {
+  font: 670 18px/1 var(--ui);
+  letter-spacing: -0.75px;
+}
+[data-design='wittera'] :is(.agentHead, .explorer .panelHead) b {
+  font: 610 13px var(--ui);
+  letter-spacing: normal;
+}
+[data-design='wittera'] .fileOverview h2 {
+  font: 610 28px/1.26 var(--ui);
+  letter-spacing: -1px;
+}
+[data-design='wittera'] .fileOverview p,
+[data-design='wittera'] .fileOverview small,
+[data-design='wittera'] .actionIndex {
+  font: 12px var(--ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-design='wittera'] .welcome > div {
+  margin: auto;
+  padding-bottom: 12vh;
+}
+[data-design='classic'] .welcome {
+  text-align: center;
+}
+[data-design='classic'] .welcome > div {
+  padding: 14px 0 10%;
+}
+[data-design='classic'] .quick {
+  width: min(80%, 267px);
+  gap: 7px;
+}
+[data-design='classic'] .quick button {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  height: 39px;
+  padding: 0 12px;
+  gap: 10px;
+  font: 12.5px var(--ui);
+}
+[data-design='classic'] .quick button:hover {
+  background: var(--hover);
+  border-color: var(--edge);
+}
+[data-design='classic'] .rail .icon.active::before {
+  display: block;
+}
+[data-design='classic'] .rail .icon {
+  border-radius: 3px;
+}
+[data-design='classic'] .explorer .panelHead b {
+  font-size: 11px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+@media (max-width: 1060px) {
+  header .layout {
+    display: flex;
+  }
+  header .layout .icon:not(:first-child) {
+    display: none;
+  }
+  header .locator {
+    max-width: 13vw;
+  }
+}

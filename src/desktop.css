@@ -1,0 +1,384 @@
+.brand {
+  font-size: 13px;
+  font-weight: 790;
+  letter-spacing: 1.55px;
+  gap: 9px;
+  padding-left: 13px;
+}
+.brand svg {
+  width: 24px;
+  color: var(--strong);
+}
+.windows {
+  position: relative;
+  z-index: 28;
+}
+.windows .icon:last-child:hover {
+  color: #fff;
+}
+.rail .icon.active:before {
+  display: none;
+}
+.tab.current:before {
+  height: 2px;
+}
+.explorer .panelHead {
+  padding-left: 15px;
+}
+.panelHead b {
+  font-weight: 620;
+}
+.lang-icon {
+  font-size: 10px;
+  font-weight: 790;
+  color: var(--text);
+}
+.tab.current,
+.tab.current .lang-icon,
+.treeItem.sel,
+.treeItem.sel .lang-icon {
+  color: var(--strong);
+  font-weight: 570;
+}
+.editor .cm-editor .cm-content {
+  font-variant-ligatures: none;
+}
+.cm-editor .cm-content,
+.cm-editor .cm-gutters {
+  font-synthesis: weight;
+}
+.cm-editor .cm-gutters {
+  color: var(--muted);
+}
+.cm-editor .cm-search button {
+  color: var(--ink);
+}
+.cm-editor .cm-tooltip-autocomplete ul li[aria-selected] {
+  color: var(--ink) !important;
+  background: var(--select) !important;
+}
+.welcome p {
+  font-size: 12px;
+}
+.welcome h2 {
+  font-size: 22px;
+  font-weight: 620;
+  letter-spacing: -0.7px;
+}
+.monogram {
+  height: clamp(94px, 14vh, 130px);
+  color: var(--text);
+}
+.quick button {
+  background: color-mix(in srgb, var(--card), transparent 30%);
+  height: 39px;
+}
+.quick button:hover {
+  border-color: var(--edge);
+}
+.composer {
+  background: var(--bg);
+  border-color: var(--border);
+  box-shadow: 0 2px 6px #00000008;
+}
+.composer:focus-within {
+  border-color: var(--edge);
+}
+.agentHead > b,
+.composeBar .mode span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composeBar .mode {
+  max-width: 40%;
+  background: var(--hover);
+  font-weight: 570;
+}
+.composeBar .model {
+  color: var(--text);
+}
+.composeBar .send:hover {
+  color: var(--buttonText);
+}
+.menu.above,
+.contexts {
+  max-height: 34vh;
+  overflow: auto;
+}
+.contexts {
+  max-height: 110px;
+}
+.settingsSplit aside {
+  max-height: 60vh;
+  overflow: auto;
+}
+.settingsForm textarea,
+.json,
+.github input:not([type='checkbox']) {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  resize: vertical;
+  color: var(--ink);
+  font: 13px/1.5 var(--ui);
+  width: 100%;
+  padding: 8px 10px;
+}
+.settingsForm textarea:focus,
+.json:focus,
+.github input:focus {
+  border-color: var(--edge);
+}
+.settingsForm label > .field input {
+  margin: 0;
+}
+.json {
+  font: 12px/1.6 var(--mono);
+}
+.settingsForm .row button {
+  font-size: 12px;
+  padding: 4px;
+  color: var(--muted);
+}
+.settingsForm .row button:hover {
+  color: var(--ink);
+}
+.settingsForm .actions {
+  flex-wrap: wrap;
+}
+.settingsForm .profile small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settingsForm label,
+.settingsForm > div {
+  min-width: 0;
+}
+.settingsForm .profile {
+  background: var(--panel);
+  margin-bottom: 4px;
+}
+.settingsForm .profile:hover {
+  background: var(--hover);
+}
+.modal.wide {
+  width: min(830px, 92vw);
+}
+.modalHead {
+  margin-bottom: 16px;
+}
+.modal fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.modal {
+  background: var(--card);
+  border-color: var(--border);
+}
+.settingsForm label > input:not([type='checkbox']),
+.field,
+select {
+  background: color-mix(in srgb, var(--bg), var(--card) 20%);
+}
+.settingsForm label > input:not([type='checkbox']),
+.settingsForm label > select {
+  width: 100%;
+}
+.settingsForm .field input:disabled {
+  opacity: 0.5;
+}
+.settingsForm .secondary,
+.github .secondary {
+  background: var(--panel);
+}
+.settingsForm .secondary:hover,
+.github .secondary:hover {
+  background: var(--select);
+  color: var(--ink);
+}
+.primary,
+.secondary {
+  font-weight: 520;
+}
+.primary:disabled {
+  background: var(--muted);
+}
+.linked {
+  color: var(--ink);
+  position: relative;
+}
+.linked:after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--good);
+}
+.duration,
+.thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 11.5px var(--ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.thinking {
+  gap: 12px;
+  animation: none;
+}
+.duration {
+  font-weight: 400;
+}
+.who .duration {
+  margin-left: 4px;
+}
+.result,
+.github pre,
+.error {
+  max-height: 32vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font: 12px/1.55 var(--mono);
+}
+.result,
+.github .result {
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 9px 0;
+}
+.github {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.github h3 {
+  margin: 6px 0;
+}
+.github .row {
+  gap: 8px;
+}
+.github .row label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.github fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.github input:not([type='checkbox']) {
+  height: 34px;
+}
+.github select {
+  width: 170px;
+  height: 34px;
+}
+.github .eyebrow {
+  margin: 7px 0 7px 2px;
+}
+.github .gitFiles,
+.repoList {
+  max-height: 28vh;
+  overflow: auto;
+}
+.gitFiles .profile {
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+.github .repoList {
+  max-height: 39vh;
+}
+.repoTabs {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 3px;
+}
+.repoTabs button {
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 540;
+}
+.repoTabs button.sel {
+  background: var(--select);
+}
+.repoEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+}
+.github .repoDetail {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.github .repoDetail pre {
+  max-height: 24vh;
+}
+.github .error,
+.github .good,
+.confirmBox {
+  padding: 12px;
+  border-radius: 7px;
+  background: var(--panel);
+  position: sticky;
+  bottom: 0;
+  max-height: 25vh;
+}
+.confirmBox {
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  box-shadow: 0 3px 20px #0002;
+}
+.github .good {
+  white-space: pre-wrap;
+}
+.github .account b {
+  max-width: 43%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1210px) {
+  .brand {
+    letter-spacing: 1px;
+    padding-right: 10px;
+  }
+  nav > div > button {
+    padding: 5px 6px;
+  }
+  .locator {
+    width: 19vw;
+  }
+  .finder {
+    left: 54%;
+  }
+}
+@media (max-width: 1060px) {
+  .layout {
+    display: flex;
+  }
+  .layout .icon:not(:first-child) {
+    display: none;
+  }
+  .finder {
+    left: 58%;
+  }
+}

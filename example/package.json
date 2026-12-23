@@ -1,0 +1,9 @@
+{
+  "name": "nova-agent",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.ts",
+    "test": "node --test tests/agent.test.ts"
+  }
+}

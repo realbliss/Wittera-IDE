@@ -1,0 +1,167 @@
+.modal.wide:has(.computer) {
+  width: min(940px, 94vw);
+  max-height: 94vh;
+}
+.computer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font:
+    13px/1.5 'Inter Variable',
+    'Segoe UI',
+    sans-serif;
+}
+.pcGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.pcGrid label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text);
+  min-width: 0;
+}
+.pcGrid select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.pcSelect {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+.computer textarea {
+  width: 100%;
+  min-height: 50px;
+  max-height: 14vh;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 11px;
+  font: inherit;
+}
+.computer textarea:focus {
+  border-color: var(--edge);
+}
+.pcCanvas {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 135px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.pcShot {
+  display: block;
+  position: relative;
+  max-width: 100%;
+  line-height: 0;
+}
+.pcShot img {
+  display: block;
+  max-width: 100%;
+  max-height: clamp(128px, calc(92vh - 418px), 54vh);
+  width: auto;
+  height: auto;
+}
+.pcShot svg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: white;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000);
+  width: 24px;
+  height: 24px;
+}
+.pcEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 380px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 18px;
+}
+.pcEmpty b {
+  font-weight: 550;
+  color: var(--ink);
+  font-size: 13px;
+}
+.pcInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.pcReview,
+.pcPrivacy,
+.computer details {
+  color: var(--text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.pcReview {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.pcReview strong {
+  display: block;
+  font: 600 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  color: var(--strong);
+  max-height: 14vh;
+  overflow: auto;
+}
+.pcPrivacy strong {
+  font-weight: 550;
+  color: var(--ink);
+}
+.pcError {
+  color: var(--bad);
+  white-space: pre-wrap;
+}
+.computer summary {
+  cursor: pointer;
+}
+.computer ol {
+  max-height: 96px;
+  overflow: auto;
+}
+.computer .actions {
+  margin: 0;
+  gap: 10px;
+}
+.computer .pcStop {
+  margin-right: auto;
+}
+.computer .actions button {
+  padding: 0 12px;
+  min-height: 34px;
+}
+@media (max-width: 1120px) {
+  [data-design='focus'] .agent:has(.welcome) .agentHead b {
+    max-width: 75px;
+  }
+  [data-design='focus'][data-side='visible'] .agent:has(.welcome) .welcome {
+    display: none;
+  }
+}
+@media (max-height: 740px) {
+  .computer {
+    gap: 7px;
+  }
+  .pcEmpty {
+    padding: 10px;
+  }
+}

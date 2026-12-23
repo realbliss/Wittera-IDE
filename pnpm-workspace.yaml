@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+overrides:
+  "@codemirror/view": "6.44.3"
+  style-to-object: "2.0.2"

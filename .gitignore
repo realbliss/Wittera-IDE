@@ -1,0 +1,15 @@
+.tools/
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+release/
+*.log
+.env*
+*.pem
+*.pfx
+*.key
+*.p12
+connections.json
+tools.dat
+workspace.txt
